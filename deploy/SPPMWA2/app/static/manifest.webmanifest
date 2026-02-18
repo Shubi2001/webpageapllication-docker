@@ -1,0 +1,10 @@
+{
+  "name": "Secure Password Manager",
+  "short_name": "SPM",
+  "start_url": "/credentials/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0047AB",
+  "description": "Secure password manager with sync and sharing support.",
+  "icons": []
+}

@@ -1,0 +1,22 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SPM Auto-Fill</title>
+  <style>
+    body { font-family: Arial, sans-serif; width: 320px; padding: 12px; }
+    input, select, button { width: 100%; margin-top: 8px; padding: 8px; }
+  </style>
+</head>
+<body>
+  <h3>SPM Auto-Fill</h3>
+  <input id="baseUrl" placeholder="Base URL (e.g. http://localhost:5000)">
+  <input id="token" placeholder="API Token">
+  <input id="vaultPassword" type="password" placeholder="Vault Password">
+  <button id="load">Load Credentials</button>
+  <select id="credentialList"></select>
+  <button id="fill">Fill Current Tab</button>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ALTERNATIVE: IIS Web.config using wfastcgi (FastCGI)
+  Use this if HttpPlatformHandler is not available.
+
+  Setup:
+  1. pip install wfastcgi
+  2. wfastcgi-enable (run as Administrator)
+  3. Update paths below to match your server
+-->
+<configuration>
+  <appSettings>
+    <add key="PYTHONPATH" value="C:\inetpub\wwwroot\SPPMWA2" />
+    <add key="WSGI_HANDLER" value="wsgi.app" />
+    <add key="WSGI_LOG" value="C:\inetpub\logs\SPPMWA2\wfastcgi.log" />
+    <add key="FLASK_ENV" value="production" />
+  </appSettings>
+  <system.webServer>
+    <handlers>
+      <add name="PythonHandler" path="*" verb="*" modules="FastCgiModule"
+           scriptProcessor="C:\Python311\python.exe|C:\Python311\Scripts\wfastcgi.py"
+           resourceType="Unspecified" requireAccess="Script" />
+    </handlers>
+  </system.webServer>
+</configuration>

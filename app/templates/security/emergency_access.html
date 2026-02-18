@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Emergency Access - Password Manager{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-2xl font-bold text-slate-800">Emergency Access</h1>
+    <p class="text-slate-500 mt-1">Grant trusted contacts access to your vault in case of emergency</p>
+</div>
+
+<!-- Add Contact -->
+<div class="bg-white rounded-xl shadow-md p-6 border border-slate-100 mb-8">
+    <h2 class="text-lg font-semibold text-slate-800 mb-4">Add Trusted Contact</h2>
+    <form method="POST" action="{{ url_for('security.emergency_contact_add') }}" class="flex flex-wrap gap-4">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="flex-1 min-w-[200px]">
+            <input type="text" name="name" placeholder="Contact name (optional)" class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+        </div>
+        <div class="flex-1 min-w-[200px]">
+            <input type="email" name="email" placeholder="trusted@email.com" required class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+        </div>
+        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-6 rounded-lg transition-colors">Add Contact</button>
+    </form>
+    <p class="text-sm text-slate-500 mt-3">Ensure your account has an email set (Settings) so contacts can request access. Share the request page link with them.</p>
+</div>
+
+<!-- Current Contacts -->
+<div class="bg-white rounded-xl shadow-md overflow-hidden border border-slate-100 mb-8">
+    <div class="px-6 py-4 border-b border-slate-100 bg-gradient-to-r from-amber-50 to-white">
+        <h2 class="text-lg font-semibold text-slate-800">Emergency Contacts</h2>
+        <p class="text-sm text-slate-500">People who can request access to your vault</p>
+    </div>
+    <div class="divide-y divide-slate-200">
+        {% for c in contacts %}
+        <div class="px-6 py-4 flex items-center justify-between hover:bg-slate-50">
+            <div>
+                <p class="font-medium text-slate-800">{{ c.name or c.email }}</p>
+                <p class="text-sm text-slate-500">{{ c.email }}</p>
+            </div>
+            <form method="POST" action="{{ url_for('security.emergency_contact_remove', id=c.id) }}" class="inline" onsubmit="return confirm('Remove this contact?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="text-red-600 hover:text-red-800 text-sm font-medium">Remove</button>
+            </form>
+        </div>
+        {% else %}
+        <div class="px-6 py-8 text-center text-slate-500">No emergency contacts yet.</div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Pending Requests -->
+<div class="bg-white rounded-xl shadow-md overflow-hidden border border-slate-100">
+    <div class="px-6 py-4 border-b border-slate-100 bg-gradient-to-r from-rose-50 to-white">
+        <h2 class="text-lg font-semibold text-slate-800">Pending Access Requests</h2>
+        <p class="text-sm text-slate-500">Approve or deny emergency access requests</p>
+    </div>
+    <div class="divide-y divide-slate-200">
+        {% for req in requests_list %}
+        <div class="px-6 py-4 flex items-center justify-between hover:bg-slate-50">
+            <div>
+                <p class="font-medium text-slate-800">{{ req.contact.name or req.contact.email }}</p>
+                <p class="text-sm text-slate-500">{{ req.contact.email }} • {{ req.requested_at.strftime('%b %d, %Y %H:%M') if req.requested_at else '' }}</p>
+            </div>
+            <div class="flex gap-3">
+                {% if req.status == 'pending' %}
+                <form method="POST" action="{{ url_for('security.emergency_request_approve', id=req.id) }}" class="inline">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="text-green-600 hover:text-green-800 font-medium text-sm">Approve</button>
+                </form>
+                <form method="POST" action="{{ url_for('security.emergency_request_deny', id=req.id) }}" class="inline">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="text-red-600 hover:text-red-800 font-medium text-sm">Deny</button>
+                </form>
+                {% else %}
+                <span class="text-sm text-slate-500">{{ req.status|capitalize }}</span>
+                {% endif %}
+            </div>
+        </div>
+        {% else %}
+        <div class="px-6 py-8 text-center text-slate-500">No pending requests.</div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="mt-6 p-4 bg-slate-50 rounded-lg border border-slate-200">
+    <p class="text-sm text-slate-600"><strong>Share with contacts:</strong> <a href="{{ url_for('security.emergency_request_access', _external=True) }}" class="text-blue-600 hover:underline break-all">{{ url_for('security.emergency_request_access', _external=True) }}</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Data Breach Check - Password Manager{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-2xl font-bold text-slate-800">Data Breach Checker</h1>
+    <p class="text-slate-500 mt-1">Check if your passwords have been exposed in known data breaches (HaveIBeenPwned)</p>
+</div>
+
+<div class="bg-slate-50 rounded-xl p-6 mb-8 border border-slate-200">
+    <div class="flex items-start gap-4">
+        <div class="p-2 rounded-lg bg-blue-100">
+            <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        </div>
+        <div>
+            <h3 class="font-semibold text-slate-800">Privacy-First</h3>
+            <p class="text-slate-600 text-sm mt-1">We use k-anonymity: only the first 5 characters of your password's SHA-1 hash are sent. Your actual password never leaves your device.</p>
+        </div>
+    </div>
+</div>
+
+<div class="bg-white rounded-xl shadow-md overflow-hidden border border-slate-100">
+    <div class="px-6 py-4 border-b border-slate-100 bg-gradient-to-r from-rose-50 to-white">
+        <h2 class="text-lg font-semibold text-slate-800">Breach Check Results</h2>
+        <p class="text-sm text-slate-500">Credentials checked against HaveIBeenPwned database</p>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-slate-200">
+            <thead class="bg-slate-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-slate-600 uppercase tracking-wider">Site</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-slate-600 uppercase tracking-wider">Status</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-slate-600 uppercase tracking-wider">Breach Count</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-slate-200">
+                {% for r in results %}
+                <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 rounded-lg {% if r.breached %}bg-red-100{% else %}bg-emerald-100{% endif %} flex items-center justify-center font-bold text-sm {% if r.breached %}text-red-600{% else %}text-emerald-600{% endif %}">
+                                {{ r.site_name[0]|upper }}
+                            </div>
+                            <span class="ml-3 font-medium text-slate-900">{{ r.site_name|e }}</span>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        {% if r.breached %}
+                        <span class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path></svg>
+                            Exposed
+                        </span>
+                        {% else %}
+                        <span class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+                            Safe
+                        </span>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm">
+                        {% if r.breached %}
+                        <span class="text-red-600 font-medium">{{ r.count }} breaches</span>
+                        <p class="text-slate-500 text-xs mt-1">Change this password immediately</p>
+                        {% else %}
+                        <span class="text-slate-400">—</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if not results %}
+<div class="mt-8 bg-slate-50 rounded-xl p-12 text-center">
+    <p class="text-slate-600">No credentials to check. Add credentials and unlock your vault first.</p>
+</div>
+{% endif %}
+{% endblock %}

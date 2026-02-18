@@ -1,0 +1,26 @@
+Deployment package
+Files added
+File	Purpose
+wsgi.py	WSGI entry point for the app
+iis_handler.py	Startup script for IIS (runs Waitress on the port IIS provides)
+web.config	IIS config using HttpPlatformHandler
+web.config.wfastcgi	Alternative config using wfastcgi
+build_deploy.ps1	Script to build the deployment package
+DEPLOY_IIS.md	IIS deployment instructions
+Build the deployment package
+cd c:\SPPMWA2.\build_deploy.ps1
+This creates a deploy folder with:
+deploy\SPPMWA2\ – app files to copy to the IIS server
+deploy\DEPLOY_IIS.md – deployment steps
+Deploy to IIS
+Copy the contents of deploy\SPPMWA2\ to the server (e.g. C:\inetpub\wwwroot\SPPMWA2\).
+Install HttpPlatformHandler on IIS.
+Edit web.config and replace the paths with your server paths:
+processPath → path to python.exe (e.g. C:\Python311\python.exe or venv Scripts\python.exe)
+arguments → path to iis_handler.py
+stdoutLogFile → path for logs
+Create .env from .env.example and set a strong SECRET_KEY and FLASK_ENV=production.
+Install dependencies: pip install -r requirements.txt
+Grant the IIS app pool write access to the app folder (for the SQLite DB).
+Create a new IIS website and point it to the app folder.
+Full details and troubleshooting are in DEPLOY_IIS.md.

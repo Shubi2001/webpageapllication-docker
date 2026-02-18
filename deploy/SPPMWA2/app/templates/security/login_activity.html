@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Login Activity - Password Manager{% endblock %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+    <div>
+        <h1 class="text-2xl font-bold text-slate-800">Login Activity</h1>
+        <p class="text-slate-500 mt-1">Monitor login history, new device alerts, and unusual activity.</p>
+    </div>
+    <form method="POST" action="{{ url_for('security.mark_all_alerts_read') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="bg-slate-700 hover:bg-slate-800 text-white px-4 py-2 rounded-lg text-sm font-medium">
+            Mark Alerts Read
+        </button>
+    </form>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+    <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <p class="text-sm text-slate-500">Recent Logins</p>
+        <p class="text-2xl font-bold text-slate-800">{{ events|length }}</p>
+    </div>
+    <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <p class="text-sm text-slate-500">Security Alerts</p>
+        <p class="text-2xl font-bold text-slate-800">{{ alerts|length }}</p>
+    </div>
+    <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <p class="text-sm text-slate-500">Unread Alerts</p>
+        <p class="text-2xl font-bold {% if unread_alerts %}text-amber-600{% else %}text-emerald-600{% endif %}">
+            {{ unread_alerts }}
+        </p>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-200">
+            <h2 class="font-semibold text-slate-800">Security Alerts</h2>
+        </div>
+        <div class="max-h-[460px] overflow-auto divide-y divide-slate-100">
+            {% for alert in alerts %}
+            <div class="p-4 {% if not alert.is_read %}bg-amber-50/40{% endif %}">
+                <div class="flex justify-between gap-2">
+                    <p class="font-medium text-slate-800">{{ alert.message|e }}</p>
+                    <span class="text-xs px-2 py-1 rounded-full {% if alert.severity == 'high' %}bg-red-100 text-red-700{% elif alert.severity == 'medium' %}bg-amber-100 text-amber-700{% else %}bg-blue-100 text-blue-700{% endif %}">
+                        {{ alert.severity }}
+                    </span>
+                </div>
+                <p class="text-xs text-slate-500 mt-1">{{ alert.alert_type|replace('_', ' ')|title }} • {{ alert.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+            </div>
+            {% else %}
+            <p class="p-6 text-slate-500 text-sm">No alerts yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-200">
+            <h2 class="font-semibold text-slate-800">Login History</h2>
+        </div>
+        <div class="max-h-[460px] overflow-auto divide-y divide-slate-100">
+            {% for event in events %}
+            <div class="p-4">
+                <div class="flex justify-between gap-2">
+                    <p class="font-medium {% if event.success %}text-emerald-700{% else %}text-red-700{% endif %}">
+                        {% if event.success %}Successful{% else %}Failed{% endif %} {{ event.auth_method|title }} login
+                    </p>
+                    <span class="text-xs text-slate-500">{{ event.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                </div>
+                <p class="text-sm text-slate-600 mt-1">{{ event.device_label or "Unknown device" }} • IP: {{ event.ip_address or "unknown" }}</p>
+                {% if event.failure_reason %}
+                <p class="text-xs text-red-600 mt-1">Reason: {{ event.failure_reason|replace('_', ' ') }}</p>
+                {% endif %}
+            </div>
+            {% else %}
+            <p class="p-6 text-slate-500 text-sm">No login events recorded yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sppmwa2-app
+    ports:
+      - "5000:5000"
+    env_file:
+      - .env.docker
+    restart: unless-stopped

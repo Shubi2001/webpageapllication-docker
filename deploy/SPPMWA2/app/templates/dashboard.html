@@ -1,0 +1,279 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Password Manager{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="flex justify-between items-center mb-8">
+    <div>
+        <h1 class="text-2xl font-bold text-slate-800">Dashboard</h1>
+        <p class="text-slate-500 mt-1">Manage your saved credentials</p>
+    </div>
+    {% if master_password_set %}
+    <div class="flex gap-3">
+        <a href="{{ url_for('credentials.add') }}" class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg transition-colors shadow-sm">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+            Add Credential
+        </a>
+        <form method="POST" action="{{ url_for('credentials.lock') }}" class="inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="inline-flex items-center gap-2 bg-slate-500 hover:bg-slate-600 text-white font-medium py-2 px-4 rounded-lg transition-colors shadow-sm">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                Lock Vault
+            </button>
+        </form>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Stats Cards Row -->
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-6 mb-8">
+    <div class="bg-white rounded-xl shadow-md p-6 border border-slate-100">
+        <div class="flex items-center">
+            <div class="p-3 rounded-lg bg-blue-100">
+                <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+            </div>
+            <div class="ml-4">
+                <p class="text-sm font-medium text-slate-500">Total Credentials</p>
+                <p class="text-2xl font-bold text-slate-800">{{ credentials|length }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="bg-white rounded-xl shadow-md p-6 border border-slate-100">
+        <div class="flex items-center">
+            <div class="p-3 rounded-lg bg-cyan-100">
+                <svg class="w-8 h-8 text-cyan-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+            </div>
+            <div class="ml-4">
+                <p class="text-sm font-medium text-slate-500">Vault Status</p>
+                <p class="text-xl font-bold {% if master_password_set %}text-green-600{% else %}text-amber-600{% endif %}">{% if master_password_set %}Unlocked{% else %}Locked{% endif %}</p>
+            </div>
+        </div>
+    </div>
+    <div class="bg-white rounded-xl shadow-md p-6 border border-slate-100">
+        <div class="flex items-center">
+            <div class="p-3 rounded-lg bg-emerald-100">
+                <svg class="w-8 h-8 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path></svg>
+            </div>
+            <div class="ml-4">
+                <p class="text-sm font-medium text-slate-500">Encryption</p>
+                <p class="text-xl font-bold text-slate-800">AES-256</p>
+            </div>
+        </div>
+    </div>
+    <a href="{{ url_for('security.login_activity') }}" class="bg-white rounded-xl shadow-md p-6 border border-slate-100 hover:border-blue-200 transition-colors block">
+        <div class="flex items-center">
+            <div class="p-3 rounded-lg bg-amber-100">
+                <svg class="w-8 h-8 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2a4 4 0 014-4h4m0 0l-3-3m3 3l-3 3M3 12a9 9 0 1118 0A9 9 0 013 12z"></path></svg>
+            </div>
+            <div class="ml-4">
+                <p class="text-sm font-medium text-slate-500">Unread Alerts</p>
+                <p class="text-xl font-bold {% if unread_alerts %}text-amber-600{% else %}text-emerald-600{% endif %}">{{ unread_alerts }}</p>
+            </div>
+        </div>
+    </a>
+    <div class="bg-white rounded-xl shadow-md p-6 border border-slate-100">
+        <div class="flex items-center">
+            <div class="p-3 rounded-lg bg-indigo-100">
+                <svg class="w-8 h-8 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582M20 20v-5h-.581M5.89 9A8 8 0 0119 8.34M18.11 15A8 8 0 015 15.66"></path></svg>
+            </div>
+            <div class="ml-4">
+                <p class="text-sm font-medium text-slate-500">Cross-Device Sync</p>
+                <p id="sync-status" class="text-sm font-bold text-slate-800">Checking...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if recent_logins %}
+<div class="bg-white rounded-xl shadow-md border border-slate-100 mb-8">
+    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+            <h2 class="text-lg font-semibold text-slate-800">Recent Login History</h2>
+            <p class="text-sm text-slate-500">Latest successful authentications</p>
+        </div>
+        <a href="{{ url_for('security.login_activity') }}" class="text-sm font-medium text-blue-600 hover:text-blue-800">View all</a>
+    </div>
+    <div class="divide-y divide-slate-100">
+        {% for item in recent_logins %}
+        <div class="px-6 py-3 flex items-center justify-between">
+            <p class="text-sm text-slate-700">{{ item.auth_method|title }} login from {{ item.device_label or "Unknown device" }}</p>
+            <p class="text-xs text-slate-500">{{ item.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Vault Locked Alert -->
+{% if not master_password_set and credentials %}
+<div class="bg-amber-50 border border-amber-200 rounded-xl p-6 mb-6 shadow-sm">
+    <div class="flex items-start gap-4">
+        <div class="p-2 rounded-lg bg-amber-100">
+            <svg class="w-6 h-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+        </div>
+        <div class="flex-1">
+            <h2 class="text-lg font-semibold text-amber-800 mb-2">Vault Locked</h2>
+            <p class="text-amber-700 mb-4">Enter your master password to view and manage your credentials.</p>
+            <form method="POST" action="{{ url_for('credentials.unlock') }}" class="flex gap-3 max-w-md">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="password" name="master_password" placeholder="Master password" required
+                       class="flex-1 px-4 py-2 border border-amber-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
+                       autocomplete="current-password">
+                <button type="submit" class="bg-amber-600 hover:bg-amber-700 text-white font-medium py-2 px-4 rounded-lg transition-colors">Unlock</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Credentials Table Card -->
+{% if credentials %}
+<div class="bg-white rounded-xl shadow-md overflow-hidden border border-slate-100">
+    <div class="px-6 py-4 border-b border-slate-100">
+        <h2 class="text-lg font-semibold text-slate-800">Saved Credentials</h2>
+        <p class="text-sm text-slate-500">Your encrypted website logins</p>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-slate-200">
+            <thead class="bg-slate-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-slate-600 uppercase tracking-wider">Site</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-slate-600 uppercase tracking-wider">Username</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-slate-600 uppercase tracking-wider">Password</th>
+                    {% if master_password_set %}
+                    <th class="px-6 py-3 text-right text-xs font-medium text-slate-600 uppercase tracking-wider">Actions</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-slate-200">
+                {% for cred in credentials %}
+                <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center text-blue-600 font-bold text-sm">
+                                {{ cred.site_name[0]|upper }}
+                            </div>
+                            <span class="ml-3 font-medium text-slate-900">{{ cred.site_name|e }}</span>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600 font-mono">
+                        <span class="credential-username" data-id="{{ cred.id }}">{{ cred.username|e }}</span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600 font-mono">
+                        <div class="flex items-center gap-2">
+                            <span
+                                class="credential-password"
+                                data-id="{{ cred.id }}"
+                                data-state="masked"
+                            >********</span>
+                            {% if master_password_set %}
+                            <button
+                                type="button"
+                                class="toggle-password inline-flex items-center gap-1 text-blue-600 hover:text-blue-800 font-medium text-xs"
+                                data-id="{{ cred.id }}"
+                                data-url="{{ url_for('credentials.reveal', id=cred.id) }}"
+                            >View</button>
+                            {% endif %}
+                        </div>
+                    </td>
+                    {% if master_password_set %}
+                    <td class="px-6 py-4 whitespace-nowrap text-right">
+                        <div class="flex justify-end gap-2">
+                            <a href="{{ url_for('credentials.edit', id=cred.id) }}" class="inline-flex items-center gap-1 text-blue-600 hover:text-blue-800 font-medium text-sm">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                                Edit
+                            </a>
+                            <a href="{{ url_for('credentials.share_credential', id=cred.id) }}" class="inline-flex items-center gap-1 text-indigo-600 hover:text-indigo-800 font-medium text-sm">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342A3 3 0 117 8a3 3 0 011.684 5.342m6.632 0A3 3 0 1017 8a3 3 0 00-1.684 5.342M8.684 10.658l6.632 2.684m0-2.684l-6.632 2.684"></path></svg>
+                                Share
+                            </a>
+                            <form method="POST" action="{{ url_for('credentials.delete', id=cred.id) }}" class="inline" onsubmit="return confirm('Delete this credential?');">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="inline-flex items-center gap-1 text-red-600 hover:text-red-800 font-medium text-sm">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                    Delete
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                    {% endif %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<!-- Empty State Card -->
+<div class="bg-white rounded-xl shadow-md p-12 text-center border border-slate-100">
+    <div class="max-w-sm mx-auto">
+        <div class="w-20 h-20 mx-auto rounded-full bg-slate-100 flex items-center justify-center mb-4">
+            <svg class="w-10 h-10 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+        </div>
+        {% if master_password_set %}
+        <p class="text-slate-600 mb-6">No credentials saved yet. Add your first website login to get started.</p>
+        <a href="{{ url_for('credentials.add') }}" class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-6 rounded-lg transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+            Add Your First Credential
+        </a>
+        {% else %}
+        <p class="text-slate-600">Unlock your vault to add and view credentials.</p>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("click", function (event) {
+    const btn = event.target.closest(".toggle-password");
+    if (!btn) return;
+
+    const id = btn.getAttribute("data-id");
+    const url = btn.getAttribute("data-url");
+    if (!id || !url) return;
+
+    const passwordSpan = document.querySelector('.credential-password[data-id="' + id + '"]');
+    const usernameSpan = document.querySelector('.credential-username[data-id="' + id + '"]');
+    if (!passwordSpan) return;
+
+    const isMasked = passwordSpan.getAttribute("data-state") === "masked";
+    if (isMasked) {
+        fetch(url, { method: "GET", credentials: "same-origin" })
+            .then((resp) => resp.json().then((data) => ({ ok: resp.ok, data })))
+            .then(({ ok, data }) => {
+                if (!ok) {
+                    alert(data.error || "Unable to reveal password.");
+                    return;
+                }
+                if (usernameSpan) usernameSpan.textContent = data.username || "";
+                passwordSpan.textContent = data.password || "";
+                passwordSpan.setAttribute("data-state", "revealed");
+                btn.textContent = "Hide";
+            })
+            .catch(() => {
+                alert("Unable to reveal password.");
+            });
+    } else {
+        passwordSpan.textContent = "********";
+        passwordSpan.setAttribute("data-state", "masked");
+        if (usernameSpan) usernameSpan.textContent = "********";
+        btn.textContent = "View";
+    }
+});
+
+fetch("{{ url_for('credentials.sync_state') }}", { credentials: "same-origin" })
+    .then((r) => r.json())
+    .then((data) => {
+        const node = document.getElementById("sync-status");
+        if (!node) return;
+        const when = data.latest_update ? "Up to date" : "No updates yet";
+        node.textContent = `${when} • ${data.credential_count || 0} items`;
+    })
+    .catch(() => {
+        const node = document.getElementById("sync-status");
+        if (node) node.textContent = "Unavailable";
+    });
+</script>
+{% endblock %}

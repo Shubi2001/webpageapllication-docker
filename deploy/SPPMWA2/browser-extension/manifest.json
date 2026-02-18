@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "SPM Auto-Fill",
+  "version": "1.0.0",
+  "description": "Auto-fill login forms from Secure Password Manager.",
+  "permissions": ["storage", "activeTab", "scripting"],
+  "host_permissions": ["http://localhost:5000/*", "https://*/*"],
+  "action": {
+    "default_popup": "popup.html"
+  }
+}
