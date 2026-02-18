@@ -1,11 +1,20 @@
+# Docker Compose file for PassGuard (SPPMWA)
+# Run with: docker compose up -d
+
 services:
-  app:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    container_name: sppmwa2-app
+  web:
+    build: .
+    container_name: sppmwa-web
     ports:
       - "5000:5000"
-    env_file:
-      - .env.docker
+    environment:
+      SECRET_KEY: "${SECRET_KEY:-your-secret-key-change-me}"
+      # Store SQLite DB in /app/data so the volume keeps it
+      DATABASE_URL: "sqlite:////app/data/password_manager.db"
+    volumes:
+      # Persist only the database directory
+      - sppmwa-data:/app/data
     restart: unless-stopped
+
+volumes:
+  sppmwa-data:

@@ -1,16 +1,45 @@
+# Virtual environment
+venv/
+.venv/
+env/
+
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
 *.pyo
 *.pyd
-*.log
+.Python
+*.so
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment and secrets (never put these in the image)
+.env
+.env.*
+!.env.example
+
+# Git
 .git/
-.cursor/
-.venv/
-venv/
-env/
-node_modules/
-*.sqlite3
-*.db
-instance/
-build/
-dist/
+.gitignore
+
+# IDE and OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Docker
+Dockerfile
+docker-compose*.yml
+.docker/
+
+# Docs and deploy (optional: remove if you need them in image)
+docs/
+deploy/
+*.md
+!README.md
+
+# Tests (optional: include if you run tests in container)
+# tests/
